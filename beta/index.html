@@ -114,6 +114,7 @@ async function fsState(){
  if(stf)out.asubs=subs.sort((a,b)=>b.ts-a.ts).map(x=>({id:String(x.id),t:fmtL(x.ts),k:x.div,w:+x.w,m:+x.m,g:+x.g,st:x.st,by:x.by,why:x.why,row:x.row&&x.row.length?x.row:null,warns:x.warns||[],n:(x.files||[]).length}));
  if(adm){out.logins=lgn.map(r=>({e:r.email,l:+r.last,d:+r.days||0}));out.track=meta.track||0;out.accts=accts.map(a=>({email:a.email,k:a.div,i:a.slot===''?'':+a.slot,status:a.status,name:(D[a.div]&&D[a.div].n[+a.slot])||''}))}
  if(own){out.intent=inten.map(r=>({k:r.div,i:+r.slot,n:r.name,v:r.vote}));out.next=[];nxt.forEach(r=>(r.names||[]).forEach((n,i)=>out.next.push({k:r._id,i,n})));out.setup=(stp[0]&&stp[0].rows)||[];out.season={name:(meta.season||{}).name||'',start:meta.start||''}}
+ if(mine&&!/PASTE_/.test(CFG.API)){const key=mine.email+new Date().toISOString().slice(0,10);if(localStorage.getItem('dtbtouch')!=key){localStorage.setItem('dtbtouch',key);fnCall('touch').catch(()=>{})}}
  return out}
 async function api(action,p={}){if(action=='state')return Object.assign({ok:true},await fsState());if(action=='me')return Object.assign({ok:true},await fsMe());if(action=='profilePic')return{ok:true,img:null};
  if(/PASTE_/.test(CFG.API))throw new Error('Saving is not switched on in the beta yet. This copy is read-only for now.');return fnCall(action,p)}
