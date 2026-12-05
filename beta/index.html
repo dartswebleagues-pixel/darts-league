@@ -148,7 +148,9 @@ async function api(action,p={}){if(action=='state')return Object.assign({ok:true
 let lastWarm=0;const warm=()=>{if(/PASTE_/.test(CFG.API))return;const n=Date.now();if(n-lastWarm<12e4)return;lastWarm=n;try{fetch(CFG.API,{method:'POST',body:'{"action":"ping"}'}).catch(()=>{})}catch(e){}};warm();
 document.addEventListener('focusin',e=>{if(e.target.id=='ae'||e.target.id=='ap')warm()});
 async function enter(){try{if(!S.D){await load();return}const j=await api('me');U.isAdm=!!j.admin;U.role=j.role||{};U.acct=j.me;U.user=j.me?j.me.email:null;U.me=j.me&&j.me.status=='linked'?{k:j.me.k,i:j.me.i}:null;S.myVote=j.myVote||'';U.mpk=null;U.mypic=null;if(U.me){U.k=U.me.k;U.k0=1}if(!S.D[U.k])U.k=Object.keys(S.D)[0];U.tab='home';U.msg='';U.loading=false;U.err='';R();load().catch(e=>{U.err=e.message;R()})}catch(e){U.msg='';U.loading=false;U.err='Signed in, but the league data could not load. '+e.message;R()}}
-function apply(j){S.D=j.D;S.rel=j.rel||{};S.days=j.days||{};S.log=j.log||[];S.subs=j.mysubs||[];S.asubs=j.asubs||[];S.accts=j.accts||[];S.staff=j.staff||[];S.setup=j.setup||[];S.done=j.done||{};S.po=j.po||[];S.relAt=j.relAt||{};S.champs=j.champs||[];S.voteOpen=!!j.voteOpen;S.voteOn=!!j.voteOn;S.voteClose=j.voteClose||0;S.myVote=j.myVote||'';S.intent=j.intent||[];S.next=j.next||[];S.relCfg=j.relCfg||{day:5,tm:'00:00'};S.lg={};(j.logins||[]).forEach(x=>S.lg[x.e]=x);S.track=j.track||0;S.season=j.season||{};S.nextInfo=j.nextInfo||null;S.pics=j.pics||{};K=Object.keys(S.D);
+var relT=null;
+function schedRel(){clearTimeout(relT);const now=Date.now(),nx=Object.values(S.relAt||{}).filter(t=>t>now).sort((a,b)=>a-b)[0];if(!nx)return;relT=setTimeout(()=>{const go=()=>{try{Promise.resolve(load()).catch(()=>{})}catch(e){}};go();setTimeout(go,75000)},Math.min(nx-now+8000,2e9))}
+function apply(j){S.D=j.D;S.rel=j.rel||{};S.days=j.days||{};S.log=j.log||[];S.subs=j.mysubs||[];S.asubs=j.asubs||[];S.accts=j.accts||[];S.staff=j.staff||[];S.setup=j.setup||[];S.done=j.done||{};S.po=j.po||[];S.relAt=j.relAt||{};S.champs=j.champs||[];S.voteOpen=!!j.voteOpen;S.voteOn=!!j.voteOn;S.voteClose=j.voteClose||0;S.myVote=j.myVote||'';S.intent=j.intent||[];S.next=j.next||[];S.relCfg=j.relCfg||{day:5,tm:'00:00'};S.lg={};(j.logins||[]).forEach(x=>S.lg[x.e]=x);S.track=j.track||0;S.season=j.season||{};S.nextInfo=j.nextInfo||null;S.pics=j.pics||{};K=Object.keys(S.D);schedRel();
  if(j.start){const p=j.start.split('-').map(Number);START[0]=p[0];START[1]=p[1]-1;START[2]=p[2]}
  U.isAdm=!!j.admin;U.role=j.role||{};S.roles=j.roles||null;U.acct=j.me;U.user=j.me?j.me.email:null;U.me=j.me&&j.me.status=='linked'?{k:j.me.k,i:j.me.i}:null;
  if(U.me&&!U.k0){U.k=U.me.k;U.k0=1}if(!S.D[U.k])U.k=K[0];if(!S.D[U.hk])U.hk=K[0];U.loading=false;U.err='';R();
@@ -167,7 +169,10 @@ const dlab=n=>{const d=new Date(START[0],START[1],START[2]+n);return`${DAY[d.get
 const dayTxt=(a,w)=>{const x=a.filter(n=>n>=7*(w-1)&&n<=7*w).sort((p,q)=>p-q),o=[];let s=null,p=null;x.concat([null]).forEach(n=>{if(s!==null&&n!==p+1){o.push(s==p?dlab(s):dlab(s)+' – '+dlab(p));s=null}if(n!==null&&s===null)s=n;p=n});return o.join(', ')};
 const rel=(k,w)=>{const r=S.rel[k+':'+w];return r===1||(r!==-1&&Date.now()>=((S.relAt&&S.relAt[w])||wd(w).getTime()))};
 const adm=()=>U.isAdm&&!U.prev;
-const weeks=k=>{const o=[];for(let w=1;w<=maxW(k);w++)if(adm()||rel(k,w))o.push(w);return o};
+const has=(k,w)=>S.D[k].fx.some(f=>f[0]==w);
+const out=(k,w)=>rel(k,w)&&has(k,w); // a week players can see: released, and its fixtures have arrived
+const latestOut=k=>{for(let w=maxW(k);w>=1;w--)if(out(k,w))return w;return 0};
+const weeks=k=>{const o=[];for(let w=1;w<=maxW(k);w++)if(adm()||out(k,w))o.push(w);return o};
 const gr=(k,w,m,g)=>S.D[k].res.find(r=>r[0]==w&&r[1]==m&&r[2]==g);
 const getPic=(k,i)=>{const pc=U.pc=U.pc||{},pp=U.pp=U.pp||{},key=k+':'+i+':'+S.pics[k+':'+i];if(pc[key])return Promise.resolve(pc[key]);if(!pp[key])pp[key]=api('profilePic',{k,i}).then(r=>{if(r.img)pc[key]=r.img;return r.img}).finally(()=>{delete pp[key]});return pp[key]};
 const prefetch=(k,idx)=>{if(!U.user||!U.me&&!U.isAdm)return;const pt=U.pt=U.pt||{},q=[...new Set(idx)].filter(i=>S.pics[k+':'+i]&&!pt[k+':'+i+':'+S.pics[k+':'+i]]);q.forEach(i=>pt[k+':'+i+':'+S.pics[k+':'+i]]=1);const nx=()=>{const i=q.shift();if(i===undefined)return;getPic(k,i).catch(()=>{}).then(nx)};nx();nx();nx()};
@@ -185,7 +190,7 @@ const divPills=(x='')=>`<div class="sl"><select id="dsel" aria-label="Division">
 const wkPills=(ws,k,po,rp)=>`<select id="wsel" aria-label="Week">${ws.map(w=>`<option value="${w}" ${w==U.w?'selected':''}>${rel(k,w)?'':'🔒 '}Week ${w}</option>`).join('')}${SHOW_PO&&po&&bracket(k)?`<option value="PO" ${U.w=='PO'?'selected':''}>${S.done[k]?'':'🔒 '}Playoffs</option>`:SHOW_PO&&rp?`<option value="PO" ${U.w=='PO'?'selected':''}>Playoffs</option>`:''}</select>`;
 
 function vFx(){const k=U.k,d=S.D[k],ws=weeks(k);
- if(!ws.length)return divPills()+`<p class="c">Fixtures appear at the start of each game week.</p>`;
+ if(!ws.length)return divPills()+`<p class="c">Fixtures appear when each game week is released.</p>`;
  const w=U.w=SHOW_PO&&U.w=='PO'&&bracket(k)?'PO':pick(ws);
  if(w=='PO'){const b=bracket(k),sh=S.done[k]||adm();return divPills(wkPills(ws,k,1))+head(k)+(sh?`<h3>Semi Finals (Best of 7)</h3>`+poFx(k,b.SF1)+poFx(k,b.SF2)+`<h3 style="margin-top:34px">Final (Best of 9)</h3>`+poFx(k,b.F)+`<p class="c" style="font-size:calc(13px + 2pt)">Bull up to decide who throws first</p>`+(S.done[k]?'':`<div class="warn">Playoffs are not yet visible to players (admin preview).</div>`):`<p class="c">🔒 Playoffs unlock once every league game has been played.</p>`)}
  const rows=d.fx.filter(f=>f[0]==w).sort((a,b)=>a[1]-b[1]).map(f=>{const[,m,h,a,pp,note]=f,aw=[h,a].map(i=>[d.n[i],dayTxt(S.days[k+':'+i]||[],w)]).filter(x=>x[1]).map(x=>x[0]+' ('+x[1]+')');
@@ -363,7 +368,7 @@ function vHome(){const m=U.me,D=S.D[m&&m.k];
  if(U.acct&&U.acct.status=='blocked')return`<h2>Account blocked</h2><p class='c'>This account has been blocked. Please contact the admin.</p><div class='c'><button class='go s' data-a='unme'>Sign out</button></div>`;
  if(U.acct&&U.acct.status=='pending')return`<h2>Waiting for approval</h2><div class='panel'><p>Thanks. The admin needs to approve your account before your player page opens. Come back and refresh once you have been approved.</p></div><div class='c'><button class='go s' data-a='unme'>Sign out</button> ${DCA}</div>`;
  if(!D||!D.n[m.i]||D.n[m.i]=='Free Week'){const hk=U.hk||K[0];return`<h2>Welcome</h2><div class='panel'><p>Choose your division and name to see your fixture, your place in the table and any games still to play.</p><select id='hk'>${K.map(k=>`<option value='${k}' ${k==hk?'selected':''}>${E(S.D[k].t)}</option>`).join('')}</select> <select id='hp'>${S.D[hk].n.map((n,i)=>n=='Free Week'?'':`<option value='${i}'>${E(n)}</option>`).join('')}</select><br><button class='go' data-a='me'>Continue</button></div><div class='c'>${DCA}</div>`}
- const k=m.k,i=m.i,d=D,T=tbl(k);let cw=curW(k);while(cw>0&&!rel(k,cw))cw--;
+ const k=m.k,i=m.i,d=D,T=tbl(k);const cw=latestOut(k);
  const f=cw&&d.fx.find(x=>x[0]==cw&&(x[2]==i||x[3]==i)),ix=T.findIndex(t=>t.n==d.n[i]),pos=[];let pv=null,pp=0;
  T.forEach((t,j)=>{const key=[t.PT,t.LF-t.LA,t.CO].join();if(key!=pv)pp=j+1;pv=key;pos.push(pp)});
  const rows=[ix-1,ix,ix+1].filter(j=>j>=0&&j<T.length).map(j=>{const t=T[j],tie=t.P>0&&(pos[j-1]===pos[j]||pos[j+1]===pos[j]);return`<tr class='${j==ix?'gd':'b'}'><td>${pos[j]}${tie?'=':''}</td><td>${E(t.n)}</td><td>${t.P}</td><td>${t.W}</td><td>${t.L}</td><td>${t.B||t.F?t.B+'/'+t.F:'-'}</td><td>${t.LF}</td><td>${t.LA}</td><td>${t.LF-t.LA}</td><td>${t.PT}</td><td>${t.CO}</td><td>${t.s||''}</td><td>${t.av.length?(t.av.reduce((a,b)=>a+b,0)/t.av.length).toFixed(2):'0.00'}</td></tr>`}).join('');
@@ -371,7 +376,7 @@ function vHome(){const m=U.me,D=S.D[m&&m.k];
  const pic=U.mypic?`<img class='pic' decoding='async' src='${U.mypic}' alt='Your DartCounter ID' data-a='picme'>`:`<label class='pa'>Add your DartCounter ID picture<br><small>Crop it to your name and avatar. Only signed-in league players can see it.</small><input type='file' id='pup' accept='image/*' hidden></label>`;
  return`<div class='ph'><div class='pl'><h2>${E(d.n[i])}</h2><div class='sub'>${E(d.t)}</div><div>${DCA}</div></div><div class='pr'>${pic}</div></div>
  ${voteP()}
- <h3>${cw?'Week '+cw+' fixture':'Your fixtures'}</h3>${f?`<div class='dl'>${dl(cw)}</div>`+fxBlock(k,cw,f):`<p class='c'>${cw?'You have no fixture this week.':'Your first fixture appears at the start of Week 1.'}</p>`}
+ <h3>${cw?'Week '+cw+' fixture':'Your fixtures'}</h3>${f?`<div class='dl'>${dl(cw)}</div>`+fxBlock(k,cw,f):`<p class='c'>${cw?'You have no fixture this week.':'Your first fixture appears when Week 1 is released.'}</p>`}
  ${poCard(k,i)}
  <h3>Your place in the table</h3><div class='tw'><table class='lt hm'><tr>${['Pos','Player Name','P','W','L','B/F','LF','LA','LD (+/-)','PTS','CO','180’s','Avg'].map(x=>`<th>${x}</th>`).join('')}</tr>${rows}</table></div><div class='c'><button class='go s' data-a='mytb'>View full table</button></div>
  <h3>Games still to play</h3>${out.length?out.map(x=>`<div class='nt' style='text-align:left'>Week ${x[0]}${x[4]?' (postponed)':''}</div>`+fxBlock(k,x[0],x)).join(''):`<p class='c'>Nothing outstanding. You are all up to date.</p>`}
