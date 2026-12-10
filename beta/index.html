@@ -199,7 +199,7 @@ function vFx(){const k=U.k,d=S.D[k],ws=weeks(k);
  const w=U.w=SHOW_PO&&U.w=='PO'&&bracket(k)?'PO':pick(ws);
  if(w=='PO'){const b=bracket(k),sh=S.done[k]||adm();return divPills(wkPills(ws,k,1))+head(k)+(sh?`<h3>Semi Finals (Best of 7)</h3>`+poFx(k,b.SF1)+poFx(k,b.SF2)+`<h3 style="margin-top:34px">Final (Best of 9)</h3>`+poFx(k,b.F)+`<p class="c" style="font-size:calc(13px + 2pt)">Bull up to decide who throws first</p>`+(S.done[k]?'':`<div class="warn">Playoffs are not yet visible to players (admin preview).</div>`):`<p class="c">🔒 Playoffs unlock once every league game has been played.</p>`)}
  const rows=d.fx.filter(f=>f[0]==w).sort((a,b)=>a[1]-b[1]).map(f=>{const[,m,h,a,pp,note]=f,aw=[h,a].map(i=>[d.n[i],dayTxt(S.days[k+':'+i]||[],w)]).filter(x=>x[1]).map(x=>x[0]+' ('+x[1]+')');
-  const rp=n=>S.log.find(l=>l.type=='Replace'&&l.div==k&&l.w==w&&l.neu==n),rh=rp(d.n[h]),ra=rp(d.n[a]),rn=l=>l?E(l.neu+' replaces '+l.old):'';return`<div class="fx">${pb(k,h,rh?'rp':'',fn(k,w,m,h))}<i>${pp?'P:P':'vs'}</i>${pb(k,a,ra?'rp':'',fn(k,w,m,a))}</div>${rh||ra?`<div class="fx rn"><div>${rn(rh)}</div><span></span><div>${rn(ra)}</div></div>`:''}${note?`<div class="nt">🌴 ${E(note)}</div>`:''}${aw.length?`<div class="nt">🌴 Away: ${E(aw.join(', '))}</div>`:''}`}).join('');
+  const rp=n=>S.log.find(l=>l.type=='Replace'&&l.div==k&&l.w==w&&l.neu==n),rh=rp(d.n[h]),ra=rp(d.n[a]),rn=l=>l?E(l.neu+' replaces '+l.old):'';return`<div class="fx">${pb(k,h,rh?'rp':'',fn(k,w,m,h))}<i>${pp?'P:P':'vs'}</i>${pb(k,a,ra?'rp':'',fn(k,w,m,a))}</div>${rh||ra?`<div class="fx rn"><div>${rn(rh)}</div><span></span><div>${rn(ra)}</div></div>`:''}${aw.length?`<div class="nt">🌴 Away: ${E(aw.join(', '))}</div>`:''}`}).join('');
  setTimeout(()=>prefetch(k,d.fx.filter(f=>f[0]==w).flatMap(f=>[f[2],f[3]])),0);
  return divPills(wkPills(ws,k,1))+head(k)+`<div class="dl">${dl(w)}</div>${rows}${rows?`<p class="c" style="margin-top:14px">Click on the player name for their DartCounter ID</p>`:''}`+(rel(k,w)?'':`<div class="warn">Week ${w} is not yet released to players (admin preview).</div>`)}
 
@@ -389,7 +389,7 @@ function vCal(){const own=!adm();if(own&&!(U.me&&S.D[U.me.k]&&S.D[U.me.k].n[U.me
 
 const up=g=>`<div class='up'><label>Upload screenshot <input type='file' id='ocf${g}' accept='image/*' multiple></label><br><button class='go' data-a='ocr' data-g='${g}'>Read screenshot</button><div id='ocr${g}'></div></div>`;
 const mcard=(k,w,f,nb)=>{const d=S.D[k],m=f[1],g=[1,2].map(n=>gr(k,w,m,n)),fw=d.n[f[2]]=='Free Week'||d.n[f[3]]=='Free Week',st=(a,b,c)=>`avg ${a?a.toFixed(2):'-'} · CO ${b||'-'}${c?' · 180s '+c:''}`;let lf=[0,0];
- const bar=`<div class='fx'>${pb(k,f[2],'',fn(k,w,m,f[2]))}<i>${f[4]?'P:P':'vs'}</i>${pb(k,f[3],'',fn(k,w,m,f[3]))}</div>${f[5]?`<div class='nt'>🌴 ${E(f[5])}</div>`:''}`;
+ const bar=`<div class='fx'>${pb(k,f[2],'',fn(k,w,m,f[2]))}<i>${f[4]?'P:P':'vs'}</i>${pb(k,f[3],'',fn(k,w,m,f[3]))}</div>`;
  if(fw&&!g[0])return (nb?'':bar)+`<div class='nt'>Free Week: no game to play</div>`;
  const rows=g.map((r,j)=>{if(!r)return`<div class='g'><span>${E(d.n[j?f[3]:f[2]])}</span><b>v</b><span>${E(d.n[j?f[2]:f[3]])}</span><small style='grid-column:1/-1;text-align:center'>${f[4]?'Postponed':'Still to play'}</small>${pu(k,w,m,j+1)}</div>`;
   lf[r[3]==f[2]?0:1]+=r[5];lf[r[3]==f[2]?1:0]+=r[6];
@@ -400,7 +400,7 @@ function vHome(){const m=U.me,D=S.D[m&&m.k];
  if(U.acct&&U.acct.status=='blocked')return`<h2>Account blocked</h2><p class='c'>This account has been blocked. Please contact the admin.</p><div class='c'><button class='go s' data-a='unme'>Sign out</button></div>`;
  if(U.acct&&U.acct.status=='pending')return`<h2>Waiting for approval</h2><div class='panel'><p>Thanks. The admin needs to approve your account before your player page opens. Come back and refresh once you have been approved.</p></div><div class='c'><button class='go s' data-a='unme'>Sign out</button> ${DCA}</div>`;
  if(!D||!D.n[m.i]||D.n[m.i]=='Free Week'){const hk=U.hk||K[0];return`<h2>Welcome</h2><div class='panel'><p>Choose your division and name to see your fixture, your place in the table and any games still to play.</p><select id='hk'>${K.map(k=>`<option value='${k}' ${k==hk?'selected':''}>${E(S.D[k].t)}</option>`).join('')}</select> <select id='hp'>${S.D[hk].n.map((n,i)=>n=='Free Week'?'':`<option value='${i}'>${E(n)}</option>`).join('')}</select><br><button class='go' data-a='me'>Continue</button></div><div class='c'>${DCA}</div>`}
- const k=m.k,i=m.i,d=D,T=tbl(k);let cw=curW(k);while(cw>0&&!rel(k,cw))cw--;
+ const k=m.k,i=m.i,d=D,T=tbl(k);let cw=maxW(k);while(cw>0&&!(rel(k,cw)&&d.fx.some(x=>x[0]==cw)))cw--;
  const f=cw&&d.fx.find(x=>x[0]==cw&&(x[2]==i||x[3]==i)),ix=T.findIndex(t=>t.n==d.n[i]),pos=[];let pv=null,pp=0;
  T.forEach((t,j)=>{const key=[t.PT,t.LF-t.LA,t.CO].join();if(key!=pv)pp=j+1;pv=key;pos.push(pp)});
  const rows=[ix-1,ix,ix+1].filter(j=>j>=0&&j<T.length).map(j=>{const t=T[j],tie=t.P>0&&(pos[j-1]===pos[j]||pos[j+1]===pos[j]);return`<tr class='${j==ix?'gd':'b'}'><td>${pos[j]}${tie?'=':''}</td><td>${E(t.n)}</td><td>${t.P}</td><td>${t.W}</td><td>${t.L}</td><td>${t.B||t.F?t.B+'/'+t.F:'-'}</td><td>${t.LF}</td><td>${t.LA}</td><td>${t.LF-t.LA}</td><td>${t.PT}</td><td>${t.CO}</td><td>${t.s||''}</td><td>${t.av.length?(t.av.reduce((a,b)=>a+b,0)/t.av.length).toFixed(2):'0.00'}</td></tr>`}).join('');
@@ -420,7 +420,7 @@ const fnote=(rs,nt)=>{const me=U.me&&U.me.i,t=new Set();rs.forEach(r=>{if(r[13]!
 const fxBlock=(k,w,f)=>{const d=S.D[k],m=f[1],done=[1,2].filter(n=>gr(k,w,m,n)).length,fw=d.n[f[2]]=='Free Week'||d.n[f[3]]=='Free Week';
  if(fw||done==2)return mcard(k,w,f);
  const fl=S.subs.filter(x=>x.st=='flagged'&&x.k==k&&x.w==w&&x.m==m).length,open=U.open[w+'_'+m]||(U.pv&&U.pv.k==k&&U.pv.w==w&&U.pv.m==m);
- return`<div class='fx'>${pb(k,f[2])}<i>${f[4]?'P:P':'vs'}</i>${pb(k,f[3])}</div>${f[5]?`<div class='nt'>🌴 ${E(f[5])}</div>`:''}<div class='c' style='margin:8px 0'><button class='go${open?' s':''}' data-a='popen' data-w='${w}' data-m='${m}'>${open?'Hide upload':'Upload result'}</button></div>`+
+ return`<div class='fx'>${pb(k,f[2])}<i>${f[4]?'P:P':'vs'}</i>${pb(k,f[3])}</div><div class='c' style='margin:8px 0'><button class='go${open?' s':''}' data-a='popen' data-w='${w}' data-m='${m}'>${open?'Hide upload':'Upload result'}</button></div>`+
   (open?mcard(k,w,f,1):`${done?`<div class='nt'>${done} of 2 games recorded</div>`:''}${fl?`<div class='nt'>⚑ ${fl} flagged to the admin</div>`:''}`)};
 const resultsHtml=(k,i)=>{const d=S.D[k],L=d.fx.filter(x=>(x[2]==i||x[3]==i)&&rel(k,x[0])&&(gr(k,x[0],x[1],1)||gr(k,x[0],x[1],2))).sort((a,b)=>b[0]-a[0]);
  return L.length?L.map(x=>{const o=x[2]==i?x[3]:x[2],rs=[1,2].map(n=>gr(k,x[0],x[1],n)).filter(Boolean),on=rs[0]?(rs[0][3]==o?rs[0][14]:rs[0][15]):d.n[o],mn=rs[0]?(rs[0][3]==i?rs[0][14]:rs[0][15]):d.n[i];let a=0,b=0;rs.forEach(r=>{if(r[3]==i){a+=r[5];b+=r[6]}else{a+=r[6];b+=r[5]}});
