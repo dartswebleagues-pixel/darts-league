@@ -409,6 +409,15 @@ const mcard=(k,w,f,nb)=>{const d=S.D[k],m=f[1],g=[1,2].map(n=>gr(k,w,m,n)),fw=d.
   lf[r[3]==f[2]?0:1]+=r[5];lf[r[3]==f[2]?1:0]+=r[6];
   return`<div class='g'><span>${E(r[14])}<small>${r[13]?'':st(r[8],r[7],r[9])}</small></span><div><b>${r[5]} - ${r[6]}</b>${r[13]=='b'?'<small>Bye</small>':''}</div><span>${E(r[15])}<small>${r[13]?'':st(r[11],r[10],r[12])}</small></span></div>`}).join('');
  return (nb?'':bar)+`<div class='rc'>${rows}${fnote([g[0],g[1]].filter(Boolean))}</div>`};
+const seasonEnd=(h,t)=>`<h3>${h}</h3><div class='panel'><p class='c' style='margin:0'>${t}</p></div>`;
+const postBlock=(k,i,T)=>{const o=S.pof&&S.pof[k]!=null?S.pof[k]:0,hasPO=k!='Prem'&&o>=0&&T.length>=o+5,done=seasonEnd('Season completed','Thanks for playing this season.');
+ if(!hasPO)return done;if(!poVis(k))return seasonEnd('Awaiting playoff release','The playoffs have not been released yet. Your playoff game, if you have one, will appear here.');
+ const b=bracket(k);if(!b)return done;const sf=['SF1','SF2'].map(r=>b[r]).find(m=>m.h===i||m.a===i);if(!sf)return done;
+ if(!sf.done)return`<h3>Playoffs</h3>`+poM(sf);
+ if(!(sf.hl>sf.al?sf.h===i:sf.a===i))return done;
+ const F=b.F;if(F.done||(F.h!=null&&F.a!=null))return`<h3>Playoffs</h3>`+poM(F)+(F.done?done:'');
+ const oth=sf.r=='SF1'?b.SF2:b.SF1,on=oth.done?(oth.hl>oth.al?oth.hn:oth.an):'Semi Final Winner',me=S.D[k].n[i];
+ return`<h3>Playoffs</h3>`+poM({r:'F',hn:sf.r=='SF1'?me:on,an:sf.r=='SF1'?on:me,done:0})};
 function vHome(){const m=U.me,D=S.D[m&&m.k];
  if(!U.user)return U.am?authV():welcomeV();
  if(U.acct&&U.acct.status=='blocked')return`<h2>Account blocked</h2><p class='c'>This account has been blocked. Please contact the admin.</p><div class='c'><button class='go s' data-a='unme'>Sign out</button></div>`;
@@ -419,11 +428,12 @@ function vHome(){const m=U.me,D=S.D[m&&m.k];
  T.forEach((t,j)=>{const key=[t.PT,t.LF-t.LA,t.CO].join();if(key!=pv)pp=j+1;pv=key;pos.push(pp)});
  const rows=[ix-1,ix,ix+1].filter(j=>j>=0&&j<T.length).map(j=>{const t=T[j],tie=t.P>0&&(pos[j-1]===pos[j]||pos[j+1]===pos[j]);return`<tr class='${j==ix?'gd':'b'}'><td>${pos[j]}${tie?'=':''}</td><td>${E(t.n)}</td><td>${t.P}</td><td>${t.W}</td><td>${t.L}</td><td>${t.B||t.F?t.B+'/'+t.F:'-'}</td><td>${t.LF}</td><td>${t.LA}</td><td>${t.LF-t.LA}</td><td>${t.PT}</td><td>${t.CO}</td><td>${t.s||''}</td><td>${t.av.length?(t.av.reduce((a,b)=>a+b,0)/t.av.length).toFixed(2):'0.00'}</td><td class='fo'><span class='fi'>${t.fm.slice(-5).map(x=>`<i class='${x?'fw':'fl'}'></i>`).join('')}</span></td></tr>`}).join('');
  const out=d.fx.filter(x=>x[0]<cw&&(x[2]==i||x[3]==i)&&d.n[x[2]]!='Free Week'&&d.n[x[3]]!='Free Week'&&[1,2].some(g=>!gr(k,x[0],x[1],g))).sort((a,b)=>a[0]-b[0]);
+ const mineFx=d.fx.filter(x=>x[0]<=cw&&(x[2]==i||x[3]==i)),fwx=x=>d.n[x[2]]=='Free Week'||d.n[x[3]]=='Free Week',fin=cw&&cw==maxW(k)&&mineFx.length>0&&mineFx.every(x=>fwx(x)||[1,2].every(g=>gr(k,x[0],x[1],g)));
  const pic=U.mypic?`<img class='pic' decoding='async' src='${U.mypic}' alt='Your DartCounter ID' data-a='picme'>`:`<div class='pb'><select id='ccpick'>${ccOpts(U.ccPick||'','Your country (optional)')}</select></div>${CZ[U.ccPick]?`<div class='pb'>${tzOpts(U.ccPick,U.tzPick).replace('TZID','tzpick')}</div>`:''}<label class='pa'>Add your DartCounter ID picture<br><small>Crop it to your name and avatar. Only signed-in league players can see it.</small><input type='file' id='pup' accept='image/*' hidden></label>`;
  return`<div class='ph'><div class='pl'><h2>${E(d.n[i])}</h2><div class='sub'>${E(d.t)}</div><div>${DCA}</div></div><div class='pr'>${pic}</div></div>
  ${voteP()}
- <h3>${cw?'Week '+cw+' fixture':'Your fixtures'}</h3>${f?`<div class='dl'>${dl(cw)}</div>`+fxBlock(k,cw,f):`<p class='c'>${cw?'You have no fixture this week.':'Your first fixture appears at the start of Week 1.'}</p>`}
- ${poCard(k,i)}
+ ${fin?postBlock(k,i,T):`<h3>${cw?'Week '+cw+' fixture':'Your fixtures'}</h3>${f?`<div class='dl'>${dl(cw)}</div>`+fxBlock(k,cw,f):`<p class='c'>${cw?'You have no fixture this week.':'Your first fixture appears at the start of Week 1.'}</p>`}
+ ${poCard(k,i)}`}
  <h3>Your place in the table</h3><div class='tw'><table class='lt hm'><tr>${['Pos','Player Name','P','W','L','B/F','LF','LA','LD (+/-)','PTS','CO','180’s','Avg','Form'].map(x=>`<th>${x}</th>`).join('')}</tr>${rows}</table></div><div class='c'><button class='go s' data-a='mytb'>View full table</button></div>
  <h3>Games still to play</h3>${out.length?out.map(x=>`<div class='nt' style='text-align:left'>Week ${x[0]}${x[4]?' (postponed)':''}</div>`+fxBlock(k,x[0],x)).join(''):`<p class='c'>Nothing outstanding. You are all up to date.</p>`}
  <h3>Your results</h3>${resultsHtml(k,i)}`}
@@ -474,7 +484,7 @@ function vCh(){const ad=adm()&&U.role&&(U.role.admin||U.role.owner),L=(S.champs|
  const box=(sn,txt)=>`<div class="panel fm"><b>${sn==='new'?'Add season':'Season '+sn+' 🏆'}</b>${sn==='new'?`<label>Season number<input type="number" id="chn" min="1" max="99" value="${L.length?L[0].s+1:1}"></label>`:''}<textarea id="cht${sn}" rows="${Math.max(8,String(txt).split('\n').length+1)}" style="width:100%;box-sizing:border-box">${E(txt)}</textarea><button class="go" data-a="chsave" data-s="${sn}">Save</button>${sn==='new'?` <button class="go s" data-a="chcancel">Cancel</button>`:` <button class="go s" data-a="chdel" data-s="${sn}">Delete season</button>`}</div>`;
  const rd=r=>`<div class="panel"><h3>Season ${r.s} 🏆</h3>${String(r.t).split('\n').filter(x=>x.trim()).map(x=>{const i=x.indexOf(' - ');return i<0?`<div class="cr"><span>${E(x)}</span></div>`:`<div class="cr"><span>${E(x.slice(0,i))}</span><b>${E(x.slice(i+3))}</b></div>`}).join('')}</div>`;
  return`<h3>Previous Champions🏆</h3>${ad?(add?box('new',''):`<div class="ab"><button class="go" data-a="chadd">Add season</button></div>`):''}`+L.map(r=>ad?box(r.s,r.t):rd(r)).join('')}
-const ordn=n=>n+(n%100>=11&&n%100<=13?'th':['th','st','nd','rd'][n%10]||'th'),poT=m=>m.r=='F'?'Final · Best of 9':(m.r=='SF1'?'Semi final 1 · '+ordn((m.o||0)+2)+' v '+ordn((m.o||0)+5):'Semi final 2 · '+ordn((m.o||0)+3)+' v '+ordn((m.o||0)+4))+' · Best of 7';
+const ordn=n=>n+(n%100>=11&&n%100<=13?'th':['th','st','nd','rd'][n%10]||'th'),poT=m=>m.r=='F'?'Final · 1 Game - Best of 9':(m.r=='SF1'?'Semi final 1 · '+ordn((m.o||0)+2)+' v '+ordn((m.o||0)+5):'Semi final 2 · '+ordn((m.o||0)+3)+' v '+ordn((m.o||0)+4))+' · 1 Game - Best of 7';
 const poM=m=>`<div class='rc'><h4><span>${poT(m)}</span></h4><div class='g'><span>${E(m.hn)}</span><div><b>${m.done?m.hl+' - '+m.al:'v'}</b></div><span>${E(m.an)}</span></div><small>Bull up to decide who starts</small></div>`;
 const poCard=(k,i)=>{if(!SHOW_PO||!poVis(k))return'';const b=bracket(k);if(!b)return'';const L=['SF1','SF2','F'].map(r=>b[r]).filter(m=>m.h===i||m.a===i);return L.length?`<h3>Playoffs</h3>`+L.map(poM).join(''):''};
 const poBox=(x,y,m)=>{const nm=s=>s=='TBC'?'':s,wh=m.done&&m.hl>m.al,wa=m.done&&m.al>m.hl,t=(s,yy,bd)=>{s=nm(s);return`<text x="${x+43}" y="${yy}" text-anchor="middle" font-size="${s.length>13?10.5:12}" font-weight="${bd?600:400}" fill="#000">${E(s)}</text>`},sc=(v,yy)=>m.done?`<text x="${x+98}" y="${yy}" text-anchor="middle" font-size="13" fill="#fff">${v}</text>`:'';
